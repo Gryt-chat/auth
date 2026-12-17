@@ -71,6 +71,23 @@ final class Oidc {
         return new Session(clientId, tokens.json());
     }
 
+    /** The browser's first step: GET /auth with the cookies a sign-in left behind, and an optional prompt. */
+    Resp authorize(Map<String, String> cookies, String clientId, String prompt) {
+        Map<String, String> params = new LinkedHashMap<>(Map.of(
+                "client_id", clientId, "redirect_uri", REDIRECT, "response_type", "code",
+                "scope", "openid", "state", "s", "code_challenge", pkce()[1], "code_challenge_method", "S256"));
+        if (prompt != null) params.put("prompt", prompt);
+        return withCookies(cookies, "GET", realmPath + "/protocol/openid-connect/auth?" + TestKeycloak.form(params), null);
+    }
+
+    /** Signs in with a password and returns where Keycloak sent the browser, keeping its cookies in the jar. */
+    String signIn(Map<String, String> cookies, String clientId, String username, String password) {
+        Resp done = withCookies(cookies, "POST", formAction(authorize(cookies, clientId, null)),
+                Map.of("username", username, "password", password, "credentialId", ""));
+        if (done.status() != 302) throw new AssertionError("sign-in for " + username + ": " + done.status());
+        return done.header("Location");
+    }
+
     /** Posts a wrong password, the way brute-force protection counts a failure. */
     void failLogin(String username) {
         Map<String, String> cookies = new HashMap<>();
@@ -173,7 +190,7 @@ final class Oidc {
         return r;
     }
 
-    private static String formAction(Resp page) {
+    static String formAction(Resp page) {
         Matcher m = FORM_ACTION.matcher(page.body());
         if (page.status() != 200 || !m.find()) throw new AssertionError("no login form (" + page.status() + ")");
         return m.group(1).replace("&amp;", "&");
