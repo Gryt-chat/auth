@@ -223,4 +223,25 @@ JSON
   log "master realm brute-force protection on: same ${FAILURE_FACTOR}/${WAIT_INCREMENT}s/${MAX_WAIT}s as ${REALM}"
 fi
 
+# "Continue as this account?" when an app asks with prompt=select_account. It lives in
+# gryt-pairing.jar, so a Keycloak running an older jar answers 400 here.
+code=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${token}" \
+  "${KC_URL}/admin/realms/${REALM}/authentication/required-actions/gryt-continue-as")
+if [ "${code}" = "404" ]; then
+  code=$(curl -sS -o /tmp/register.out -w '%{http_code}' -X POST \
+    -H "Authorization: Bearer ${token}" \
+    -H "Content-Type: application/json" \
+    -d '{"providerId":"gryt-continue-as","name":"Continue as"}' \
+    "${KC_URL}/admin/realms/${REALM}/authentication/register-required-action")
+  if [ "${code}" != "204" ] && [ "${code}" != "200" ]; then
+    log "ERROR: registering gryt-continue-as returned ${code}. Is gryt-pairing.jar current?"
+    cat /tmp/register.out
+    exit 1
+  fi
+elif [ "${code}" != "200" ]; then
+  log "ERROR: GET required action gryt-continue-as returned ${code}."
+  exit 1
+fi
+log "continue-as prompt registered"
+
 log "note: no captcha in the Keycloak flow. On gryt.chat the challenge is at the edge; see the README before adding one."

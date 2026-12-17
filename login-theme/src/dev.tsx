@@ -26,6 +26,7 @@ const REACHABLE = [
   "login-config-totp.ftl",
   "login-page-expired.ftl",
   "logout-confirm.ftl",
+  "gryt-continue-as.ftl",
   "delete-account-confirm.ftl",
   "update-email.ftl",
   "login-recovery-authn-code-config.ftl",

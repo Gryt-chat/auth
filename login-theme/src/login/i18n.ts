@@ -95,6 +95,8 @@ const { I18nProvider, useI18n } = i18nBuilder
             logoutConfirmTitle: "Sign out of Gryt?",
             logoutConfirmHeader: "You'll need to sign in again in this browser.",
             doLogout: "Sign out",
+            grytContinueAs: "Continue as {0}?",
+            grytUseAnotherAccount: "Use another account",
         },
     })
     .build();
