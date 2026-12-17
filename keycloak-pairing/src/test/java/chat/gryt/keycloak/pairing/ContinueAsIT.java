@@ -46,6 +46,16 @@ class ContinueAsIT {
         return cookies;
     }
 
+    // Keycloak answers a required action with a redirect to its own login-actions URL first.
+    private static Resp ask(Map<String, String> cookies) {
+        Resp r = oidc.authorize(cookies, PairingResource.CLIENT_ID, "select_account");
+        for (int hops = 0; r.status() == 302 && !backToApp(r) && hops < 5; hops++) {
+            r = oidc.withCookies(cookies, "GET", r.header("Location"), null);
+        }
+        assertEquals(200, r.status(), r.status() + " " + r.header("Location"));
+        return r;
+    }
+
     private static boolean backToApp(Resp r) {
         String location = r.header("Location");
         return r.status() == 302 && location != null && location.startsWith(Oidc.REDIRECT) && location.contains("code=");
@@ -60,8 +70,7 @@ class ContinueAsIT {
     @Test
     void continueSignsInAsThatAccount(TestInfo info) {
         Map<String, String> cookies = signedIn(info);
-        Resp ask = oidc.authorize(cookies, PairingResource.CLIENT_ID, "select_account");
-        assertEquals(200, ask.status(), ask.body());
+        Resp ask = ask(cookies);
         assertTrue(ask.body().contains("continueassignsinasthataccount@example.test"), ask.body());
 
         Resp done = oidc.withCookies(cookies, "POST", Oidc.formAction(ask), Map.of("continue", "Continue"));
@@ -71,7 +80,7 @@ class ContinueAsIT {
     @Test
     void anotherAccountSignsTheBrowserOut(TestInfo info) {
         Map<String, String> cookies = signedIn(info);
-        Resp ask = oidc.authorize(cookies, PairingResource.CLIENT_ID, "select_account");
+        Resp ask = ask(cookies);
         Matcher m = ANOTHER.matcher(ask.body());
         assertTrue(m.find(), ask.body());
 
