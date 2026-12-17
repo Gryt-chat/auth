@@ -71,7 +71,7 @@ class ContinueAsIT {
     void continueSignsInAsThatAccount(TestInfo info) {
         Map<String, String> cookies = signedIn(info);
         Resp ask = ask(cookies);
-        assertTrue(ask.body().contains("continueassignsinasthataccount@example.test"), ask.body());
+        assertTrue(ask.body().contains("continuesignsinasthataccount@example.test"), ask.body());
 
         Resp done = oidc.withCookies(cookies, "POST", Oidc.formAction(ask), Map.of("continue", "Continue"));
         assertTrue(backToApp(done), done.status() + " " + done.header("Location"));
