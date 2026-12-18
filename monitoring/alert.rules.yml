@@ -30,6 +30,16 @@ groups:
           summary: "No auth metrics for an hour"
           description: "Prometheus can reach neither Keycloak nor postgres-exporter, so the scrape path is down. Auth alerts are blind until it's back."
 
+      # Same signal as MetricsTunnelDown, caught early: a few minutes of this is enough to drop live calls.
+      - alert: ScrapePathDrop
+        expr: up{job="keycloak"} == 0 and on() up{job="postgres"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Network drop: no auth metrics for 2 minutes"
+          description: "Prometheus can reach neither Keycloak nor postgres-exporter. Usually a network drop between the hosts rather than auth itself, and voice that relays over the same link drops with it."
+
       # Nothing watched failed sign-ins until GRYT-1080. Thresholds are set against how quiet
       # this realm is — around 144 failed logins over its whole life.
       - alert: KeycloakFailedLoginSpike
