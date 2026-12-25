@@ -11,6 +11,7 @@ const { I18nProvider, useI18n } = i18nBuilder
     .withCustomTranslations({
         en: {
             doLogIn: "Sign in",
+            invalidUserMessage: "Wrong email or password.",
             doForgotPassword: "Forgot password?",
             doTryAnotherWay: "Try another way",
             noAccount: "New to Gryt?",

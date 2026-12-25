@@ -58,7 +58,8 @@ export function Form() {
                         <TextField
                             id="username"
                             name="username"
-                            type="text"
+                            type={kcContext.realm.registrationEmailAsUsername ? "email" : "text"}
+                            required
                             label={
                                 !kcContext.realm.loginWithEmailAllowed
                                     ? msgStr("username")
