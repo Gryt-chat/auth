@@ -127,7 +127,7 @@ export function Template(props: {
 
           <div className="gryt-auth-pitch-block">
             <p className="gryt-auth-pitch">Voice, text and video chat.</p>
-            <p className="gryt-auth-pitch-sub">Self-hosted and open source.</p>
+            <p className="gryt-auth-pitch-sub">Self-hosted and source available.</p>
           </div>
 
           <ul className="gryt-auth-chips">
