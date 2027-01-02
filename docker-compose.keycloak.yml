@@ -275,6 +275,12 @@ services:
         part="$${final}.part"
         trap 'rm -f "$${raw}" "$${part}"' EXIT
 
+        tables=$$(psql -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'")
+        if [ "$${tables}" = "0" ]; then
+          echo "[pre-import-backup] The database has no tables yet, so there is nothing to back up."
+          exit 0
+        fi
+
         echo "[pre-import-backup] Backing up before realm import: $${final}"
 
         # Uncompressed first, so what is checked is pg_dump's own exit status
